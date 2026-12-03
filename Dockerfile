@@ -1,14 +1,12 @@
-FROM centos:7
+FROM rockylinux:8
 
-# CentOS 7 is EOL and its mirrors are gone; use the vault/archive repositories.
-RUN sed -i -e 's|^mirrorlist=|#mirrorlist=|g' -e 's|^#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g' /etc/yum.repos.d/CentOS-*.repo
-RUN yum install -y centos-release-scl epel-release && \
-    sed -i -e 's|^mirrorlist=|#mirrorlist=|g' -e 's|^#\s*baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g' /etc/yum.repos.d/CentOS-SCLo-*.repo && \
-    sed -i -e 's|^metalink=|#metalink=|g' -e 's|^#baseurl=http://download.fedoraproject.org/pub/epel|baseurl=https://archives.fedoraproject.org/pub/archive/epel|g' /etc/yum.repos.d/epel*.repo
-RUN yum install -y python3-devel python3-scons devtoolset-8-gcc devtoolset-8-gcc-c++ xz-compat-libs libcurl-devel
-RUN yum install -y xz-lzma-compat xz-devel
-RUN yum install -y zlib-devel
+RUN dnf install -y dnf-plugins-core && dnf config-manager --set-enabled powertools
+RUN dnf install -y gcc-toolset-12-gcc gcc-toolset-12-gcc-c++ gcc-toolset-12-binutils \
+    python39 python39-devel python39-pip \
+    make xz-devel zlib-devel perl
 
+# MongoDB 7.0.x build scripts need Python >= 3.9; RHEL 8's default python3 is 3.6
+RUN alternatives --set python3 /usr/bin/python3.9
 
 ADD build.sh .
 ENTRYPOINT ["/build.sh"]

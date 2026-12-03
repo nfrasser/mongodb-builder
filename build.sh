@@ -40,13 +40,14 @@ sed -i '/"\/usr\/include",/a\    "/mongodb",' \
 #   --config=opt           optimized release-like build
 #   --config=local         disables remote execution (MongoDB internal cluster)
 #   --build_enterprise=False   community edition, no enterprise module needed
-#   --jobs                 Bazel defaults to one job per core, which exhausts the
+#   --jobs                 (must follow --config=local, which sets --jobs=auto)
+#                          Bazel defaults to one job per core, which exhausts the
 #                          container's memory limit on large hosts and stalls the build
 bazel build \
   //:install-core \
-  --jobs="${BAZEL_JOBS:-12}" \
   --config=opt \
   --config=local \
+  --jobs="${BAZEL_JOBS:-12}" \
   --build_enterprise=False \
   --define=MONGO_VERSION="$MONGO_VERSION"
 

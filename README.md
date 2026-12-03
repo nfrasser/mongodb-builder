@@ -7,7 +7,7 @@ are [not provided anymore since MongoDB 4.2](https://www.mongodb.com/blog/post/a
 ## Building the Image
 
 ```sh
-docker build -t mongodb-builder .
+podman build -t mongodb-builder .
 ```
 
 ## Usage

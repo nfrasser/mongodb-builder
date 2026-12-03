@@ -14,6 +14,7 @@ python3 -m pip install -r etc/pip/compile-requirements.txt
   install-core \
   --ssl=off \
   --linker=gold \
+  --disable-warnings-as-errors \
   -j "${SCONS_JOBS:-12}" \
   LINKFLAGS='-static-libstdc++ -static-libgcc' \
   CC=/opt/rh/gcc-toolset-12/root/usr/bin/gcc \

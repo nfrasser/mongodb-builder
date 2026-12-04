@@ -2,24 +2,25 @@
 
 set -e
 cd /mongodb
-source /opt/rh/devtoolset-8/enable
 
-pip3 install --upgrade pip
-#upgrade pip
-pip3 install dataclasses
-pip3 install cryptography
-pip3 install setuptools_rust
-pip3 install scikit-build
-pip3 install -r etc/pip/compile-requirements.txt
+python3 -m pip install --upgrade pip
+# Python 3.6 lacks dataclasses (used by SConstruct); the backport is a no-op on 3.7+
+python3 -m pip install dataclasses
+python3 -m pip install -r etc/pip/compile-requirements.txt
 
+# --ssl=off                    no OpenSSL
+# --enable-http-client=off     no libcurl (only used for free monitoring)
+# (requires the ssl_peer_info patch applied by run-builder.sh)
 ./buildscripts/scons.py \
   install-core \
   --ssl=off \
-  --enable-free-mon=off \
-  -j 16  \
+  --enable-http-client=off \
+  -j "${SCONS_JOBS:-12}" \
   LINKFLAGS='-static-libstdc++' \
-  CC=/opt/rh/devtoolset-8/root/usr/bin/gcc \
-  CXX=/opt/rh/devtoolset-8/root/usr/bin/g++
+  CC=/usr/bin/gcc \
+  CXX=/usr/bin/g++
 
 cd build/install/bin
-strip mongos mongod
+for b in mongod mongos mongo; do
+  if [ -f $b ]; then strip $b; fi
+done

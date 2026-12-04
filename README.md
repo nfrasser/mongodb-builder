@@ -5,7 +5,7 @@ This Docker image builds MongoDB for Linux from source without OpenSSL and cURL,
 ## Building the Image
 
 ```sh
-docker build -t mongodb-builder .
+podman build -t mongodb-builder .
 ```
 
 ## Usage

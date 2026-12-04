@@ -1,9 +1,8 @@
-FROM centos:7
+FROM rockylinux:8
 
-RUN yum install -y epel-release centos-release-scl
-RUN yum install -y python3-devel python3-scons devtoolset-8-gcc devtoolset-8-gcc-c++ xz-compat-libs libcurl-devel
-RUN yum install -y xz-lzma-compat xz-devel
-
+# System GCC 8.5 matches what MongoDB 4.4 expects (>= 8.2) and python36 matches the
+# era of its pinned pip requirements.
+RUN dnf install -y gcc gcc-c++ make python36 python36-devel xz-devel zlib-devel
 
 ADD build.sh .
 ENTRYPOINT ["/build.sh"]

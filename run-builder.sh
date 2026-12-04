@@ -1,15 +1,19 @@
 #!/bin/bash
 set -e
 
-MONGODB_VERSION='4.4.4'
-SRC="mongodb-src-r$MONGODB_VERSION"
-TARGET="mongodb-linux-x86_64-${MONGODB_VERSION}"
+MONGO_VERSION="${MONGO_VERSION:-4.4.32}"
+SRC="r$MONGO_VERSION"
+TARGET="mongodb-linux-x86_64-${MONGO_VERSION}"
 BIN="$TARGET/bin"
+mongoSrcUrl="https://github.com/mongodb/mongo/archive/refs/tags/$SRC.tar.gz"
 
-[ ! -d $SRC ] && curl "https://fastdl.mongodb.org/src/$SRC.tar.gz" | tar -xz
-cd $SRC/ && patch -p1 -f -s < ../0001-Fix-SSL-off-build-OCSPManager-shouldn-t-be-used-when.patch
-cd ../
-docker run --memory=16g --rm -it -v $(pwd)/$SRC:/mongodb mongodb-builder
+mongoSrcFolder="mongo-$SRC"
+[ ! -f "${SRC}.tar.gz" ] && curl -L -C - -O "$mongoSrcUrl"
+[ ! -d $mongoSrcFolder ] && tar -xzf "${SRC}.tar.gz"
+echo "{\"version\": \"${MONGO_VERSION}\"}" > $mongoSrcFolder/version.json
+
+podman run --memory=32g --rm -i -v $(pwd)/$mongoSrcFolder:/mongodb mongodb-builder
+
 mkdir -p $BIN
-sudo mv "$SRC/build/install/bin/mongo" "$SRC/build/install/bin/mongod" $BIN
-sudo tar -czf "$TARGET.tgz" $TARGET
+mv "$mongoSrcFolder/build/install/bin/mongo" "$mongoSrcFolder/build/install/bin/mongos" "$mongoSrcFolder/build/install/bin/mongod" $BIN
+tar -czf "$TARGET.tgz" $TARGET

@@ -1,0 +1,17 @@
+--- a/src/mongo/util/net/SConscript	2026-12-03 21:45:53.515424435 -0500
++++ b/src/mongo/util/net/SConscript	2026-12-03 21:45:53.539320519 -0500
+@@ -162,12 +162,14 @@
+         source=[
+             "sock.cpp",
+             "ssl_manager_none.cpp",
++            "ssl_peer_info.cpp",
+         ],
+         LIBDEPS=[
+             '$BUILD_DIR/mongo/base',
+             '$BUILD_DIR/mongo/util/fail_point',
+             'network',
+             'ssl_options',
++            'ssl_types',
+         ],
+     )
+ 

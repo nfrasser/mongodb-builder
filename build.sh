@@ -4,6 +4,8 @@ set -e
 cd /mongodb
 
 python3 -m pip install --upgrade pip
+# Python 3.6 lacks dataclasses (used by SConstruct); the backport is a no-op on 3.7+
+python3 -m pip install dataclasses
 python3 -m pip install -r etc/pip/compile-requirements.txt
 
 # --ssl=off                    no OpenSSL
